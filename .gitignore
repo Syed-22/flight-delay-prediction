@@ -1,0 +1,9 @@
+.ipynb_checkpoints/
+flight_data/
+weather_data/
+*.parquet
+!features_dataset.parquet
+clf/
+reg/
+pipeline/
+*.docx
