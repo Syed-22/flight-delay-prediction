@@ -1,0 +1,137 @@
+{
+  "classifier": "xgboost",
+  "regressor": "random_forest",
+  "thresholds": {
+    "f1": 0.4068058431148529,
+    "mae_optimal": 0.8099999999999999,
+    "engine": 0.6
+  },
+  "conditional": {
+    "mae_minutes": 37.384908227259054,
+    "rmse_minutes": 73.68090912810217,
+    "r2": -0.03814768312484995,
+    "median_abs_error_minutes": 20.497120976050084,
+    "within_15min": 0.34903059841561274,
+    "within_30min": 0.7005006827492034,
+    "n": 195533
+  },
+  "views": {
+    "end_to_end_f1": {
+      "flagged": 418876,
+      "precision": 0.31012519218097956,
+      "on_flagged": {
+        "mae_minutes": 41.2790196728698,
+        "rmse_minutes": 54.736965999918105,
+        "r2": -0.16834632573680675,
+        "median_abs_error_minutes": 40.44649811420359,
+        "within_15min": 0.10109674462131991,
+        "within_30min": 0.24075382690820196,
+        "n": 418876
+      },
+      "whole_population": {
+        "mae_minutes": 23.437363659471316,
+        "rmse_minutes": 44.20323943219402,
+        "r2": -0.1079593305548825,
+        "median_abs_error_minutes": 12.060950848193094,
+        "within_15min": 0.5195863458251265,
+        "within_30min": 0.612697905810122,
+        "n": 914387
+      }
+    },
+    "end_to_end_mae_opt": {
+      "flagged": 17848,
+      "precision": 0.6685903182429404,
+      "on_flagged": {
+        "mae_minutes": 55.41620345775175,
+        "rmse_minutes": 85.17738224450748,
+        "r2": 0.03432550417335867,
+        "median_abs_error_minutes": 45.153864157065584,
+        "within_15min": 0.1502689376961004,
+        "within_30min": 0.3094464365755267,
+        "n": 17848
+      },
+      "whole_population": {
+        "mae_minutes": 14.363871532856386,
+        "rmse_minutes": 43.46483383841826,
+        "r2": -0.07125206246950944,
+        "median_abs_error_minutes": 0.0,
+        "within_15min": 0.7897006409758669,
+        "within_30min": 0.8636080784175628,
+        "n": 914387
+      }
+    },
+    "end_to_end_engine": {
+      "flagged": 143599,
+      "precision": 0.4295782004052953,
+      "on_flagged": {
+        "mae_minutes": 44.60758645836187,
+        "rmse_minutes": 63.16833446444979,
+        "r2": -0.027069115416037626,
+        "median_abs_error_minutes": 42.13262932627341,
+        "within_15min": 0.1249521236220308,
+        "within_30min": 0.2787902422718821,
+        "n": 143599
+      },
+      "whole_population": {
+        "mae_minutes": 16.398056630107718,
+        "rmse_minutes": 42.69514697182272,
+        "r2": -0.03364795429300682,
+        "median_abs_error_minutes": 0.0,
+        "within_15min": 0.7219076824145575,
+        "within_30min": 0.800798786509432,
+        "n": 914387
+      }
+    }
+  },
+  "whole_population": {
+    "two-stage (engine threshold)": {
+      "mae_minutes": 16.398056630107718,
+      "rmse_minutes": 42.69514697182272,
+      "median_abs_error_minutes": 0.0,
+      "r2": -0.03364795429300682,
+      "within_15min": 0.7219076824145575,
+      "within_30min": 0.800798786509432
+    },
+    "two-stage (F1 threshold)": {
+      "mae_minutes": 23.437363659471316,
+      "rmse_minutes": 44.20323943219402,
+      "median_abs_error_minutes": 12.060950848193094,
+      "r2": -0.1079593305548825,
+      "within_15min": 0.5195863458251265,
+      "within_30min": 0.612697905810122
+    },
+    "two-stage (MAE-optimal thr.)": {
+      "mae_minutes": 14.363871532856386,
+      "rmse_minutes": 43.46483383841826,
+      "median_abs_error_minutes": 0.0,
+      "r2": -0.07125206246950944,
+      "within_15min": 0.7897006409758669,
+      "within_30min": 0.8636080784175628
+    },
+    "single-stage, all flights": {
+      "mae_minutes": 14.62968341125203,
+      "rmse_minutes": 43.13008407251558,
+      "median_abs_error_minutes": 2.1685419353855746,
+      "r2": -0.0548148446419896,
+      "within_15min": 0.8077914493535013,
+      "within_30min": 0.8756040932340464
+    },
+    "predict zero for everyone": {
+      "mae_minutes": 14.536687420096742,
+      "rmse_minutes": 44.43930097318678,
+      "median_abs_error_minutes": 0.0,
+      "r2": -0.11982474891499861,
+      "within_15min": 0.7934353834864232,
+      "within_30min": 0.866685549991415
+    }
+  },
+  "single_stage": {
+    "mae_minutes": 14.62968341125203,
+    "rmse_minutes": 43.13008407251558,
+    "r2": -0.0548148446419896,
+    "median_abs_error_minutes": 2.1685419353855746,
+    "within_15min": 0.8077914493535013,
+    "within_30min": 0.8756040932340464,
+    "n": 914387
+  }
+}

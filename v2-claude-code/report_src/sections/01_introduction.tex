@@ -1,0 +1,26 @@
+\section{Introduction}
+\label{sec:introduction}
+
+A flight is counted as late when it reaches the gate fifteen or more minutes
+after its scheduled arrival. The system described here predicts that outcome,
+and the size of the delay when one occurs, for flights between fifteen large
+airports in the United States during 2016 and 2017.
+
+The prediction is made \emph{before the aircraft leaves the gate}. That
+restriction is the central design decision and it shapes everything that
+follows. A model allowed to see how late a flight departed can reconstruct its
+arrival delay almost arithmetically, because arrival delay is departure delay
+plus a modest en-route correction. Such a model scores well and forecasts
+nothing. The question worth answering is the one an airline or a passenger
+actually faces: at the moment the aircraft is scheduled to push back, using only
+the timetable, the route, the operator and the weather then observed, will this
+flight arrive late?
+
+The system has two stages. A classifier estimates the probability that a flight
+will arrive late; for flights it flags, a regressor estimates how many minutes
+late. Chained together they take a scheduled flight and return a probability and
+an expected delay.
+
+Section~\ref{sec:features} states the rule deciding which columns a model may
+see. That rule affects the results more than any modelling choice in this
+report, and Section~\ref{sec:discussion} measures what it costs.

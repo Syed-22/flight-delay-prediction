@@ -1,0 +1,103 @@
+\section{Results and discussion}
+\label{sec:discussion}
+
+\subsection{The cost of the information boundary}
+
+Every model in this report was denied what the aircraft did at the gate.
+Table~\ref{tab:regime} quantifies what that costs by rerunning the same models,
+split and test year with that restriction lifted.
+
+Six columns are added in the post-departure setting: actual departure time,
+departure delay in signed and non-negative form, the binary indicator of a
+departure fifteen or more minutes late, taxi-out time and wheels-off time. The
+weather block also changes, from conditions at the scheduled departure hour to
+conditions at the actual one. Nothing else differs: same features otherwise,
+same split, same test year, same tuning.
+
+\input{sections/tab_regime}
+
+The difference is large. Classification rises from 0.396 to 0.920 in
+precision-recall area and from 0.686 to 0.959 in ROC area. Regression improves
+from a mean absolute error of 37.38 minutes to 9.29, and the share of predictions
+within a quarter-hour of the truth rises from 0.349 to 0.839. Those six columns
+shift the results further than any other choice tested in this project.
+
+That is the expected result, and precisely why those columns were excluded: as
+Section~\ref{sec:introduction} sets out, a model given the departure delay is
+completing an arithmetic identity rather than forecasting. The post-departure
+figures still describe a real task, an airline re-estimating arrival time once
+an aircraft is airborne, but an easier one than the question asked here.
+
+The comparison also serves as evidence that the boundary held. A reader shown
+only a precision-recall area of 0.396 might reasonably suspect an
+underperforming pipeline. Seen beside 0.920, it is clear where the information
+lives and that the primary model was genuinely denied it.
+
+\subsection{How much a careless split would have flattered the results}
+
+Both splits appear in Tables~\ref{tab:classification} and~\ref{tab:regression}.
+The headline results come from training on January to October 2016, validating
+on November and December 2016, and testing on all of 2017. The alternative is a
+stratified random split of the same rows.
+
+The random split reports a precision-recall area of 0.510 where the temporal
+split reports 0.396, a relative inflation of 29\%. The cause is that two
+flights leaving the same airport twenty minutes apart share a weather record and
+a congestion regime, so splitting them across training and test lets a model
+memorise the conditions of individual days rather than learn to generalise to
+new ones.
+
+The size of that gap deserves emphasis. It is more than twice the 0.047 spread
+between the best and worst model, and a decision tree evaluated under the random
+split reaches 0.394, within a whisker of the tuned boosted model under the
+temporal split at 0.396.
+On this problem the choice of evaluation protocol matters more than the choice
+of algorithm, and a study reporting only random-split results would overstate
+its performance by more than any modelling improvement it could plausibly claim.
+
+\subsection{Limitations}
+
+\textbf{The weather is observed, not forecast.} For the reason set out in
+Section~\ref{sec:data}, destination conditions are a departure-hour snapshot. A
+working system would use a forecast, which was not tested, so these figures
+describe the setup as built.
+
+\textbf{Cancellations are outside scope.} Cancelled and diverted flights carry no
+arrival delay and were removed. The system is therefore silent about the outcome
+that affects passengers most, and its estimates are conditional on the flight
+operating.
+
+\textbf{The delay magnitude is predicted poorly.} The regressor beats a
+predict-the-median baseline by about 2\% and has negative $R^2$. As
+Section~\ref{sec:regression} sets out, rescaling does not close that gap, which
+argues against further work on transforms or objectives but does not show the
+task is impossible. Two untested features were most likely to change it: the
+inbound aircraft's delay on its previous leg, and same-day network conditions.
+Late-arriving aircraft is consistently among the largest reported causes of
+delay, so their absence is the most probable explanation, and the first thing
+worth trying next.
+
+\textbf{Fifteen airports, two years.} All results describe flights between
+fifteen large hubs in 2016 and 2017. Smaller airports, other regions and later
+years are untested.
+
+\subsection{Conclusion}
+
+A two-stage engine was built that forecasts arrival delay for flights between
+fifteen United States airports using only information available at scheduled
+pushback, merging 1.85 million flight records with hourly weather at both ends
+of each route under a feature contract enforced in code.
+
+Predicting \emph{whether} a flight will be late works reasonably: a
+precision-recall area of 0.396 against a base rate of 0.214, with weather taking
+five of the six most important features, which is the clearest evidence that the
+weather merge was worth the effort. Predicting \emph{how late} works poorly, and
+the report says so rather than presenting the number favourably.
+
+The most transferable findings are methodological. A random train-test split
+inflates the headline score by 29\% here. Mean absolute error is the wrong
+objective for choosing an operating point when most outcomes are zero, because
+it rewards saying nothing. And the relationship between visibility and delay
+points the wrong way until the time of day is held fixed. Each was found by
+testing an assumption, and each would otherwise have quietly improved the
+reported results.

@@ -1,0 +1,47 @@
+{
+  "model": "logistic",
+  "regime": "pre_departure",
+  "split": "stratified_random",
+  "reported": true,
+  "n_features": 59,
+  "fit_seconds": 16.9,
+  "params": {},
+  "val": {
+    "threshold": 0.5118949194388661,
+    "pr_auc": 0.3856570491067055,
+    "roc_auc": 0.6935236779017018,
+    "precision": 0.3288293923850035,
+    "recall": 0.6095942480897834,
+    "f1": 0.42721111778330617,
+    "balanced_accuracy": 0.6398167548021366,
+    "accuracy": 0.6573696463585245,
+    "confusion": {
+      "tn": 196089,
+      "fp": 96564,
+      "fn": 30299,
+      "tp": 47310
+    },
+    "positive_rate": 0.20960563060751575,
+    "n": 370262
+  },
+  "test": {
+    "threshold": 0.5118949194388661,
+    "pr_auc": 0.3836226676315717,
+    "roc_auc": 0.6904519645598552,
+    "precision": 0.3270740320255201,
+    "recall": 0.6050715767501191,
+    "f1": 0.4246186398531526,
+    "balanced_accuracy": 0.6374705577614339,
+    "accuracy": 0.6562875577629955,
+    "confusion": {
+      "tn": 196040,
+      "fp": 96614,
+      "fn": 30650,
+      "tp": 46959
+    },
+    "positive_rate": 0.20960506450820093,
+    "n": 370263
+  },
+  "run_id": "clf_pre_departure_stratified_random_logistic",
+  "written_at": "2026-09-05T12:44:32"
+}

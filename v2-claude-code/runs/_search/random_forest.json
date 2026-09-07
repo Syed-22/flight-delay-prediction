@@ -1,0 +1,5 @@
+{
+  "n_estimators": 500,
+  "min_samples_leaf": 20,
+  "max_features": 0.3
+}

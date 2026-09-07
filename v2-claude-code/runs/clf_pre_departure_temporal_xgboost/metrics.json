@@ -1,0 +1,53 @@
+{
+  "model": "xgboost",
+  "regime": "pre_departure",
+  "split": "temporal",
+  "reported": true,
+  "n_features": 59,
+  "fit_seconds": 42.4,
+  "params": {
+    "subsample": 0.9,
+    "n_estimators": 800,
+    "max_depth": 7,
+    "learning_rate": 0.05,
+    "colsample_bytree": 0.9
+  },
+  "val": {
+    "threshold": 0.4068058431148529,
+    "pr_auc": 0.38030035178546995,
+    "roc_auc": 0.6767655035632748,
+    "precision": 0.3059243959214452,
+    "recall": 0.6004118139115887,
+    "f1": 0.40532557230354893,
+    "balanced_accuracy": 0.6248021967157639,
+    "accuracy": 0.6392027672541591,
+    "confusion": {
+      "tn": 78353,
+      "fp": 42340,
+      "fn": 12420,
+      "tp": 18662
+    },
+    "positive_rate": 0.20478998517542416,
+    "n": 151775
+  },
+  "test": {
+    "threshold": 0.4068058431148529,
+    "pr_auc": 0.3955404207353547,
+    "roc_auc": 0.6860772226410246,
+    "precision": 0.31012519218097956,
+    "recall": 0.6643584458889292,
+    "f1": 0.422858389118649,
+    "balanced_accuracy": 0.6311843060350504,
+    "accuracy": 0.6121981174273038,
+    "confusion": {
+      "tn": 429882,
+      "fp": 288972,
+      "fn": 65629,
+      "tp": 129904
+    },
+    "positive_rate": 0.21384052922887137,
+    "n": 914387
+  },
+  "run_id": "clf_pre_departure_temporal_xgboost",
+  "written_at": "2026-09-05T12:44:12"
+}

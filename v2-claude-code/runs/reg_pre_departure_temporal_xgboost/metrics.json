@@ -1,0 +1,35 @@
+{
+  "model": "xgboost",
+  "regime": "pre_departure",
+  "split": "temporal",
+  "reported": true,
+  "n_features": 59,
+  "fit_seconds": 12.5,
+  "params": {
+    "subsample": 0.7,
+    "n_estimators": 500,
+    "max_depth": 9,
+    "learning_rate": 0.05,
+    "colsample_bytree": 0.9
+  },
+  "val": {
+    "mae_minutes": 35.71633524330463,
+    "rmse_minutes": 69.64650324379782,
+    "r2": -0.04764336298912797,
+    "median_abs_error_minutes": 19.004581451416016,
+    "within_15min": 0.39530918216330996,
+    "within_30min": 0.7025287948008494,
+    "n": 31082
+  },
+  "test": {
+    "mae_minutes": 37.54657157017732,
+    "rmse_minutes": 73.63126763992267,
+    "r2": -0.03674927922378113,
+    "median_abs_error_minutes": 20.385746002197266,
+    "within_15min": 0.3635192013624299,
+    "within_30min": 0.6782435701390558,
+    "n": 195533
+  },
+  "run_id": "reg_pre_departure_temporal_xgboost",
+  "written_at": "2026-09-05T13:06:46"
+}

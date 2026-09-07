@@ -1,0 +1,29 @@
+{
+  "model": "ridge",
+  "regime": "pre_departure",
+  "split": "temporal",
+  "reported": true,
+  "n_features": 59,
+  "fit_seconds": 4.3,
+  "params": {},
+  "val": {
+    "mae_minutes": 36.10904254613274,
+    "rmse_minutes": 72.34476979019213,
+    "r2": -0.1303920925241655,
+    "median_abs_error_minutes": 15.833410586216665,
+    "within_15min": 0.4745190142204491,
+    "within_30min": 0.7153014606524677,
+    "n": 31082
+  },
+  "test": {
+    "mae_minutes": 37.508032788946615,
+    "rmse_minutes": 73.7523944658119,
+    "r2": -0.040163085460805714,
+    "median_abs_error_minutes": 20.6261325946787,
+    "within_15min": 0.3589726542322779,
+    "within_30min": 0.6816649874957168,
+    "n": 195533
+  },
+  "run_id": "reg_pre_departure_temporal_ridge",
+  "written_at": "2026-09-05T13:05:02"
+}

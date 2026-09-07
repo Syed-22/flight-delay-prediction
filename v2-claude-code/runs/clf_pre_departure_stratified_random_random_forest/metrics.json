@@ -1,0 +1,51 @@
+{
+  "model": "random_forest",
+  "regime": "pre_departure",
+  "split": "stratified_random",
+  "reported": true,
+  "n_features": 59,
+  "fit_seconds": 521.5,
+  "params": {
+    "n_estimators": 500,
+    "min_samples_leaf": 20,
+    "max_features": 0.3
+  },
+  "val": {
+    "threshold": 0.4720295732199339,
+    "pr_auc": 0.49305734663940887,
+    "roc_auc": 0.7536973111089953,
+    "precision": 0.41919431942075985,
+    "recall": 0.5796363823783324,
+    "f1": 0.48652945566238737,
+    "balanced_accuracy": 0.6833303028025787,
+    "accuracy": 0.7435545640654455,
+    "confusion": {
+      "tn": 230325,
+      "fp": 62328,
+      "fn": 32624,
+      "tp": 44985
+    },
+    "positive_rate": 0.20960563060751575,
+    "n": 370262
+  },
+  "test": {
+    "threshold": 0.4720295732199339,
+    "pr_auc": 0.4892842228868644,
+    "roc_auc": 0.753014319865054,
+    "precision": 0.4189363130992799,
+    "recall": 0.578734425131106,
+    "f1": 0.48603784202011674,
+    "balanced_accuracy": 0.6829326516164458,
+    "accuracy": 0.7434499261335862,
+    "confusion": {
+      "tn": 230357,
+      "fp": 62297,
+      "fn": 32694,
+      "tp": 44915
+    },
+    "positive_rate": 0.20960506450820093,
+    "n": 370263
+  },
+  "run_id": "clf_pre_departure_stratified_random_random_forest",
+  "written_at": "2026-09-05T12:53:51"
+}

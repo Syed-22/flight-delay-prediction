@@ -1,0 +1,74 @@
+\section{Data and preprocessing}
+\label{sec:data}
+
+\subsection{Sources and scope}
+
+Two sources were combined. Flight records come from the on-time performance data
+published by the United States Bureau of Transportation Statistics, supplied as
+twenty-four monthly files of 110 columns covering 2016 and 2017, about 5\,GB of
+comma-separated text and 11.3 million flights.
+Weather comes from hourly airport observations stored as one JSON file per
+airport-month, covering the same period at fifteen airports: ATL, CLT, DEN, DFW,
+EWR, IAH, JFK, LAS, LAX, MCO, MIA, ORD, PHX, SEA and SFO.
+
+Extraction kept twenty-eight columns during a streaming pass, so the raw files
+were never expanded on disk. Flights departing one of the fifteen airports were
+retained, leaving 4.98 million records. Cancelled and diverted flights were
+dropped, having no arrival delay to predict, along with one further record that
+was neither cancelled nor diverted yet carried no recorded arrival.
+
+The modelling table narrows once more: both endpoints must be among the
+fifteen, so every record carries weather at both ends. That leaves 1{,}851{,}436
+flights before the weather join.
+
+\subsection{Weather parsing and time alignment}
+
+The weather files were parsed into one row per airport-hour, giving 263{,}160
+rows across the two years, each carrying temperature, wind chill, dew point,
+humidity, pressure, visibility, cloud cover, precipitation, wind speed, gust
+speed, wind direction and a categorical weather code.
+
+Both sources record local civil time and both follow daylight saving, which two
+checks establish. Mean temperature grouped by hour of day peaks in the early
+afternoon at every airport, fourteen at 15:00 and DFW at 18:00 on an afternoon
+flat to within 0.2\,\textdegree F; that rules out storage in UTC, which would
+put SFO and JFK three hours apart. The sunrise times carried in the source
+weather files then settle daylight saving: JFK reads 05:24 on 15 June 2016,
+which is EDT rather than EST, and PHX, which does not observe daylight saving,
+matches its standard offset. The diurnal check is a hard gate in the
+preprocessing notebook and stops the pipeline if any airport falls outside the
+window.
+
+\subsection{The join}
+
+Scheduled departure time is recorded as an integer such as \texttt{1157}. It is
+floored to the hour rather than rounded, because rounding 11:57 up to 12:00
+would attach an observation recorded after the moment of prediction. Midnight is
+encoded as \texttt{2400} and maps to hour zero of the following day.
+
+Local time is not a common axis across a route. A departure timestamp is a
+reading on the origin's clock, while destination weather is indexed on the
+destination's, so the same wall-clock label is a different instant whenever a
+route crosses zones. Both sides are therefore converted to UTC before merging,
+using the IANA zone for each airport, which also resolves daylight saving.
+
+Four weather blocks were attached to every flight: origin and destination
+conditions at the scheduled departure hour, and the same pair at the actual
+departure hour. The first pair serves the pre-departure model; the second serves
+the comparison in Section~\ref{sec:discussion}. Each join was performed with a
+many-to-one validation so that a duplicated weather key would raise rather than
+silently multiply rows. The origin blocks matched 100.000\% of flights and the
+destination blocks 99.994\%. The shortfall is the spring-forward hour, which
+does not exist in local time and so carries no weather row; the 125 flights
+affected were dropped, leaving \textbf{1{,}851{,}311 flights}, of which 20.96\%
+arrived late.
+
+Destination weather is taken at the departure hour, not at the scheduled arrival
+hour. The archive records observed conditions rather than forecasts, so
+arrival-hour weather at the destination is not knowable when the aircraft pushes
+back. A departure-hour snapshot of the destination is.
+
+A working system would use a forecast in place of that snapshot. A forecast
+covers the right hour but carries its own error, whereas the snapshot is exact
+but several hours stale, so the two are not directly comparable and the swap was
+not tested here. The results in this report describe the setup as built.

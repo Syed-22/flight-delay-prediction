@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\caption{Classification of arrival delay on the 2017 test year, pre-departure
+features only. The base rate is 0.214, so a model predicting ``never delayed''
+would score 0.786 accuracy and zero recall. Precision and recall are quoted at
+the decision threshold chosen on the validation split.}
+\label{tab:classification}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{4}{c}{Temporal split} & \multicolumn{2}{c}{Random split} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-7}
+Model & PR-AUC & ROC-AUC & Precision & Recall & PR-AUC & ROC-AUC \\
+\midrule
+Logistic regression & 0.373 & 0.675 & 0.240 & 0.910 & 0.384 & 0.690 \\
+Decision tree & 0.349 & 0.655 & 0.271 & 0.750 & 0.394 & 0.692 \\
+Random forest & 0.392 & 0.688 & 0.302 & 0.700 & 0.489 & 0.753 \\
+Extra trees & 0.384 & 0.683 & 0.307 & 0.668 & 0.484 & 0.751 \\
+XGBoost & \textbf{0.396} & 0.686 & 0.310 & 0.664 & \textbf{0.510} & 0.764 \\
+\bottomrule
+\end{tabular}
+\end{table}

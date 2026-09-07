@@ -1,0 +1,60 @@
+\section{Exploratory analysis}
+\label{sec:eda}
+
+\subsection{Weather and the risk of a marginal view}
+
+Figure~\ref{fig:weather} shows delay rate against visibility and against
+precipitation at the origin airport, using the same values the model sees.
+
+The precipitation panel behaves as expected: the delay rate climbs from 18.6\%
+in dry conditions to 38.8\% under the heaviest precipitation, and the
+relationship holds whether all departures or only afternoon departures are
+considered.
+
+The visibility panel does not. Taken across all departures, the delay rate
+\emph{falls} as visibility drops, from 25.8\% at five to eight miles to 14.1\%
+below one mile. That inverts the expected relationship. The cause is
+the time of day. Visibility below one mile is morning fog, and those flights
+depart at a mean hour of 08:37, when the network is still fresh; clear-weather
+flights are spread across the busy afternoon at a mean hour of 13:13. Holding
+the time of day fixed reverses the result: among afternoon departures alone,
+poor visibility raises the delay rate from 24.3\% to between 28\% and 37\%.
+
+This is Simpson's paradox, and it is reported rather than quietly corrected
+because it determines a modelling decision. It is the reason the models receive
+the departure hour alongside the weather rather than the weather by itself, and
+it is a caution against reading any single marginal relationship in this data as
+causal.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{eda_06_delay_rate_by_weather.png}
+  \caption{Delay rate by visibility and by precipitation at the origin airport,
+  measured at the scheduled departure hour. Blue bars use all departures; orange
+  bars restrict to departures between 12:00 and 20:00. Precipitation is monotone under both
+  views. Visibility inverts under the marginal view and recovers once the time
+  of day is held fixed.}
+  \label{fig:weather}
+\end{figure}
+
+\subsection{The shape of the delay distribution}
+
+Figure~\ref{fig:distribution} shows arrival delay for the 388{,}044 flights that
+arrived late. The distribution is heavily right-skewed: the median is 39
+minutes, the mean 63, the 95th percentile 182, and the longest delay in the data
+is 2{,}142 minutes.
+
+Two consequences follow. The regression target is modelled as $\log(1+x)$
+rather than raw minutes, because on the raw scale squared error is dominated by
+a handful of extreme delays and the model spends its capacity there. And the
+concentration of outcomes at zero across the whole population governs which
+error measure can select an operating point, which Section~\ref{sec:engine}
+takes up.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{eda_07_delay_distribution.png}
+  \caption{Arrival delay for delayed flights, log-scaled horizontal axis. The
+  long right tail motivates the log-transformed regression target.}
+  \label{fig:distribution}
+\end{figure}

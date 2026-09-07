@@ -1,0 +1,86 @@
+\section{Classification}
+\label{sec:classification}
+
+\subsection{Setup}
+
+Five models were trained to predict whether a flight will arrive fifteen or more
+minutes late: logistic regression as an interpretable floor, a depth-capped
+decision tree, a random forest, extra trees, and gradient-boosted trees. The
+three ensembles were
+tuned by randomised search over a 300{,}000-row subsample, with the resulting
+parameters reused across splits so that any difference between splits reflects
+the split rather than a different draw.
+
+About one flight in five arrives late, so accuracy is not a useful headline: a
+model that predicts ``never delayed'' scores 0.786 on the test year and finds
+nothing. Precision-recall area is reported first, because it responds to the
+minority class in a way that ROC area does not at this base rate. Class
+imbalance was handled with class weights and a tuned
+decision threshold; no resampling was used, since synthetic examples placed
+before a split leak across it and buy nothing that a threshold does not.
+
+The decision threshold was chosen on the validation split by maximising $F_1$
+and then frozen. The test year was scored once, after both the hyperparameters
+and the threshold were fixed.
+
+\input{sections/tab_classification}
+
+\subsection{Results}
+
+Table~\ref{tab:classification} gives the outcome. Under the temporal split
+XGBoost leads on precision-recall area at 0.396 against a base rate of 0.214, a
+lift of roughly 1.85 times, with the random forest just behind at 0.392.
+The spread between the best and worst model is 0.047, which is smaller than the
+gap between the two splits discussed in Section~\ref{sec:discussion}.
+
+Logistic regression is worth a remark. It reaches 0.373, within 0.022 of the
+tuned boosted model, and does so with a recall of 0.910 at a very low threshold.
+The narrowness of that gap indicates that most of the available signal is close
+to linear in these features, and that the ensembles are extracting a modest
+amount of additional structure rather than transforming the problem.
+
+Figure~\ref{fig:prcurve} shows the three strongest models across the full range
+of operating points. The curves are close together over most of the range and
+separate mainly at low recall, where the boosted model holds higher precision.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{clf_01_pr_curve.png}
+  \caption{Precision-recall curves for the three strongest models on the 2017
+  test year, pre-departure features only. The dashed line marks the base rate,
+  the precision a random classifier would achieve.}
+  \label{fig:prcurve}
+\end{figure}
+
+\subsection{What the model uses}
+
+Figure~\ref{fig:importance} is the most informative result in this section.
+Weather occupies five of the top six positions, led by whether precipitation is
+falling at the destination, which carries roughly twice the importance of the
+next feature. Destination and origin precipitation amounts, the origin
+precipitation flag and freezing precipitation at the origin follow, interleaved
+with the historical delay rate for the origin-hour and the route.
+
+This is the outcome the pre-departure design was chosen to make visible. Had the
+departure delay been admitted as a feature it would have dominated this chart,
+and the weather merge described in Section~\ref{sec:data}, which is the larger
+part of the engineering effort, would have appeared to contribute nothing.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{clf_03_feature_importance.png}
+  \caption{The twenty most important features of the boosted classifier under
+  the temporal split. Weather at the origin and destination takes five of the
+  top six positions.}
+  \label{fig:importance}
+\end{figure}
+
+\subsection{Where the model earns its result}
+
+An aggregate score hides the only subgroup in which the pre-departure model can
+demonstrate anything. Splitting the test year by whether the flight departed on
+time: among the 728{,}641 flights that left on schedule, 6.6\% still arrived
+late, and the model reaches a precision-recall area of 0.129 on that subgroup,
+roughly twice the base rate. Among flights that had already departed late,
+79.2\% arrived late and the score rises to 0.856, but that subgroup is easy for
+reasons that have nothing to do with weather.

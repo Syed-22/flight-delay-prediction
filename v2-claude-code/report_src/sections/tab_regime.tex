@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{The cost of the information boundary. Both rows use the same models,
+features, split and test year; the only difference is whether the departure
+delay, which is unknown at scheduled pushback, is admitted as a feature.}
+\label{tab:regime}
+\begin{tabular}{lllrrr}
+\toprule
+Task & Model & Metric & Pre-departure & Post-departure & Difference \\
+\midrule
+Classification & XGBoost & PR-AUC & 0.396 & 0.920 & 0.525 \\
+Classification & XGBoost & ROC-AUC & 0.686 & 0.959 & 0.273 \\
+Regression & Random forest & MAE (min) & 37.38 & 9.29 & -28.09 \\
+Regression & Random forest & Within 15 & 0.349 & 0.839 & 0.490 \\
+\bottomrule
+\end{tabular}
+\end{table}

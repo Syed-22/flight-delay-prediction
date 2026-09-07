@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Arrival delay in minutes for flights that arrived late, 2017 test year,
+pre-departure features only. The baseline predicts the training median of 40
+minutes for every delayed flight. The models are fitted on a log target, which
+favours the median, so mean absolute error and the within-15-minute share are
+the relevant columns; RMSE and $R^2$ are included for completeness.}
+\label{tab:regression}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& \multicolumn{5}{c}{Temporal split} & \multicolumn{2}{c}{Random split} \\
+\cmidrule(lr){2-6} \cmidrule(lr){7-8}
+Model & MAE & Median AE & Within 15 & RMSE & $R^2$ & MAE & Within 15 \\
+\midrule
+Ridge & 37.51 & 20.63 & 0.359 & 73.75 & -0.040 & 38.03 & 0.338 \\
+Random forest & \textbf{37.38} & 20.50 & 0.349 & 73.68 & -0.038 & 37.07 & 0.349 \\
+Extra trees & 37.48 & 20.53 & 0.346 & 73.86 & -0.043 & 37.27 & 0.343 \\
+XGBoost & 37.55 & 20.39 & 0.364 & 73.63 & -0.037 & \textbf{36.28} & 0.374 \\
+\midrule
+Baseline (40 min median) & 38.16 & n/a & n/a & n/a & n/a & n/a & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}

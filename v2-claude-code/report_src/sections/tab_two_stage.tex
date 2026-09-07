@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{The delivered engine against its alternatives, scored on all
+914,387 flights of the 2017 test year with
+identical rows and metrics. Predictions are zero where
+the classifier says on time. RMSE decides this comparison, for the reason
+given above.}
+\label{tab:twostage}
+\begin{tabular}{lrrrr}
+\toprule
+Configuration & MAE & RMSE & Within 15 & $R^2$ \\
+\midrule
+Two-stage, engine threshold 0.60 & 16.40 & \textbf{42.70} & 0.722 & -0.034 \\
+Two-stage, F1 threshold 0.41 & 23.44 & 44.20 & 0.520 & -0.108 \\
+Two-stage, MAE-optimal threshold 0.81 & 14.36 & 43.46 & 0.790 & -0.071 \\
+Single-stage, trained on all flights & 14.63 & 43.13 & 0.808 & -0.055 \\
+Predict zero for every flight & 14.54 & 44.44 & 0.793 & -0.120 \\
+\bottomrule
+\end{tabular}
+\end{table}

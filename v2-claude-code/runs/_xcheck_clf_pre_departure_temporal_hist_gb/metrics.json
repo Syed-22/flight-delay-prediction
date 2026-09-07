@@ -1,0 +1,47 @@
+{
+  "model": "hist_gb",
+  "regime": "pre_departure",
+  "split": "temporal",
+  "reported": false,
+  "n_features": 59,
+  "fit_seconds": 31.6,
+  "params": {},
+  "val": {
+    "threshold": 0.4460208468517078,
+    "pr_auc": 0.38376061246750093,
+    "roc_auc": 0.681181359266605,
+    "precision": 0.31515119880293696,
+    "recall": 0.5827488578598545,
+    "f1": 0.4090744839423642,
+    "balanced_accuracy": 0.6283119480901105,
+    "accuracy": 0.6552133091747653,
+    "confusion": {
+      "tn": 81332,
+      "fp": 39361,
+      "fn": 12969,
+      "tp": 18113
+    },
+    "positive_rate": 0.20478998517542416,
+    "n": 151775
+  },
+  "test": {
+    "threshold": 0.4460208468517078,
+    "pr_auc": 0.3959049440636237,
+    "roc_auc": 0.6875103990552874,
+    "precision": 0.3164078734558783,
+    "recall": 0.6463307983818588,
+    "f1": 0.4248383480320228,
+    "balanced_accuracy": 0.6332527048190542,
+    "accuracy": 0.6257678641537993,
+    "confusion": {
+      "tn": 445815,
+      "fp": 273039,
+      "fn": 69154,
+      "tp": 126379
+    },
+    "positive_rate": 0.21384052922887137,
+    "n": 914387
+  },
+  "run_id": "_xcheck_clf_pre_departure_temporal_hist_gb",
+  "written_at": "2026-09-05T13:02:40"
+}

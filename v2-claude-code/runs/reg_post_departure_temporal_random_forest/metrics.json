@@ -1,0 +1,33 @@
+{
+  "model": "random_forest",
+  "regime": "post_departure",
+  "split": "temporal",
+  "reported": true,
+  "n_features": 65,
+  "fit_seconds": 61.7,
+  "params": {
+    "n_estimators": 500,
+    "min_samples_leaf": 20,
+    "max_features": 0.3
+  },
+  "val": {
+    "mae_minutes": 9.506407185852643,
+    "rmse_minutes": 18.31304839187166,
+    "r2": 0.9275670590658943,
+    "median_abs_error_minutes": 6.0132942337752695,
+    "within_15min": 0.8316710636381185,
+    "within_30min": 0.9544430860305,
+    "n": 31082
+  },
+  "test": {
+    "mae_minutes": 9.292259647425196,
+    "rmse_minutes": 16.94439130674048,
+    "r2": 0.9450963607978241,
+    "median_abs_error_minutes": 6.204177457340908,
+    "within_15min": 0.838763789232508,
+    "within_30min": 0.9593879294032209,
+    "n": 195533
+  },
+  "run_id": "reg_post_departure_temporal_random_forest",
+  "written_at": "2026-09-05T13:10:52"
+}

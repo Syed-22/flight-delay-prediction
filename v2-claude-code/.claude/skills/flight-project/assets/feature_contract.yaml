@@ -1,0 +1,167 @@
+# The information boundary, as data.
+#
+# A feature is admissible only if its value is knowable at the moment the
+# prediction is made. assert_no_leakage() in flight_utils.py enforces this and
+# raises on any violation. Nothing may reach a model matrix that is not
+# reachable from `allowed` for the active regime.
+
+targets:
+  classification: ArrDel15
+  regression: ArrDelayMinutes
+
+# Kept in the parquet for filtering, joining and reporting, but never features.
+# Origin and Dest are deliberately NOT listed here. They are join keys, but they
+# are also legitimate features - delay rate varies from about 15% to 27% across
+# the fifteen airports - and `route` alone cannot express that main effect. The
+# numeric airport IDs are the redundant copies, so those are the identifiers.
+identifiers:
+  - FlightDate
+  - OriginAirportID
+  - DestAirportID
+  - dep_datetime
+  - dep_datetime_actual
+  - dep_utc
+  - dep_utc_actual
+  - arr_utc
+
+# ---------------------------------------------------------------------------
+# Banned in every regime. These are the outcome, or are measured en route or
+# after landing, or encode the label by their mere presence.
+# ---------------------------------------------------------------------------
+banned_always:
+
+  # The outcome and its re-encodings
+  - ArrDelay
+  - ArrDelayMinutes
+  - ArrDel15
+  - ArrivalDelayGroups
+  - ArrTime            # ArrTime - CRSArrTime is the target
+
+  # Measured en route or on arrival. WheelsOn + TaxiIn reconstructs ArrTime.
+  - ActualElapsedTime
+  - AirTime
+  - WheelsOn
+  - TaxiIn
+
+  # BTS delay-cause attribution: populated only when arrival delay >= 15 min,
+  # so non-nullity is the label itself. The single most dangerous group here.
+  - CarrierDelay
+  - WeatherDelay
+  - NASDelay
+  - SecurityDelay
+  - LateAircraftDelay
+
+  # Post-hoc operational outcomes
+  - FirstDepTime
+  - TotalAddGTime
+  - LongestAddGTime
+  - DivAirportLandings
+  - DivReachedDest
+  - DivActualElapsedTime
+  - DivArrDelay
+  - DivDistance
+
+  # Filter criteria, not features - constant after filtering
+  - Cancelled
+  - CancellationCode
+  - Diverted
+  - Flights
+
+# Any column matching these patterns is banned in every regime.
+banned_patterns_always:
+  - "^Div[0-9]"        # Div1Airport ... Div5TailNum
+
+# ---------------------------------------------------------------------------
+# Departure observables. Unknown at scheduled pushback, so banned from the
+# primary model; admitted in the secondary post-departure comparison only.
+# ---------------------------------------------------------------------------
+banned_pre_departure:
+  - DepTime
+  - DepDelay
+  - DepDelayMinutes
+  - DepDel15
+  - DepartureDelayGroups
+  - TaxiOut
+  - WheelsOff
+
+banned_patterns_pre_departure:
+  - "^wx_orig_actual_"   # weather keyed on actual departure time
+  - "^wx_dest_actual_"
+
+# The secondary regime uses the actual-time weather blocks, so the
+# scheduled-time blocks are dropped there to avoid feeding both.
+banned_patterns_post_departure:
+  - "^wx_orig_sched_"
+  - "^wx_dest_sched_"
+
+# ---------------------------------------------------------------------------
+# Excluded on judgement rather than leakage. Documented so the choice is
+# visible and reversible.
+# ---------------------------------------------------------------------------
+excluded_by_choice:
+  TailNum: "about 5,000 levels; a target-encoding hazard with little signal once carrier and route are present"
+  DepartureDelayGroups: "binned duplicate of DepDelayMinutes"
+  ArrivalDelayGroups: "binned duplicate of the target"
+  OriginCityMarketID: "redundant with the airport code across fifteen airports"
+  DestCityMarketID: "redundant with the airport code across fifteen airports"
+  OriginWac: "redundant geography"
+  DestWac: "redundant geography"
+
+# ---------------------------------------------------------------------------
+# Admissible features. Everything a model matrix may contain.
+# ---------------------------------------------------------------------------
+allowed:
+
+  # Schedule and calendar - fixed when the timetable is published
+  schedule:
+    - Year
+    - Quarter
+    - Month
+    - DayofMonth
+    - DayOfWeek
+    - CRSDepTime
+    - CRSArrTime
+    - CRSElapsedTime
+    - Distance
+    - DistanceGroup
+
+  # Identity - known in advance
+  categorical:
+    - Carrier
+    - Origin
+    - Dest
+    - route          # Origin -> Dest, at most 210 levels under both_in_15
+
+  # Engineered in 02, all from schedule-only inputs
+  engineered:
+    - dep_hour             # CRSDepTime floored to the hour
+    - arr_hour             # CRSArrTime floored to the hour
+    - is_weekend
+    - dep_hour_sin         # cyclical encodings, for the linear baseline
+    - dep_hour_cos
+    - month_sin
+    - month_cos
+    - schedule_padding     # CRSElapsedTime minus distance-implied flight time
+    - sched_dep_congestion # scheduled departures per origin-hour, from the timetable
+    - sched_arr_congestion # scheduled arrivals per destination-hour
+    - carrier_delay_rate   # historical rates, computed on the TRAIN period only
+    - route_delay_rate
+    - origin_hour_delay_rate
+
+  # Weather. Prefix selects the regime; suffixes are config.weather.hourly_columns
+  # plus the derived flags below.
+  weather_prefixes:
+    pre_departure:  ["wx_orig_sched_", "wx_dest_sched_"]
+    post_departure: ["wx_orig_actual_", "wx_dest_actual_"]
+  weather_derived:
+    - is_precip          # precipMM > 0
+    - low_visibility     # visibility < 3
+    - freezing_precip    # tempF < 32 and precipMM > 0
+    - strong_wind        # windspeedKmph >= 30
+
+# Historical-rate features are fit on the training period only and mapped onto
+# validation and test. Computing them over the full table is leakage.
+train_period_only:
+  - carrier_delay_rate
+  - route_delay_rate
+  - origin_hour_delay_rate

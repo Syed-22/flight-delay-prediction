@@ -1,0 +1,51 @@
+{
+  "model": "extra_trees",
+  "regime": "pre_departure",
+  "split": "temporal",
+  "reported": true,
+  "n_features": 59,
+  "fit_seconds": 195.5,
+  "params": {
+    "n_estimators": 500,
+    "min_samples_leaf": 20,
+    "max_features": 0.3
+  },
+  "val": {
+    "threshold": 0.41428748710375474,
+    "pr_auc": 0.36123065470395094,
+    "roc_auc": 0.6719289975730653,
+    "precision": 0.2992950429208562,
+    "recall": 0.6023743645840036,
+    "f1": 0.3998974786146798,
+    "balanced_accuracy": 0.6195942150113807,
+    "accuracy": 0.6297611596112667,
+    "confusion": {
+      "tn": 76859,
+      "fp": 43834,
+      "fn": 12359,
+      "tp": 18723
+    },
+    "positive_rate": 0.20478998517542416,
+    "n": 151775
+  },
+  "test": {
+    "threshold": 0.41428748710375474,
+    "pr_auc": 0.38352638446707105,
+    "roc_auc": 0.6827955732506419,
+    "precision": 0.30664686991230067,
+    "recall": 0.6675446088384058,
+    "f1": 0.4202468801916316,
+    "balanced_accuracy": 0.6284927900811037,
+    "accuracy": 0.6061426945046244,
+    "confusion": {
+      "tn": 423722,
+      "fp": 295132,
+      "fn": 65006,
+      "tp": 130527
+    },
+    "positive_rate": 0.21384052922887137,
+    "n": 914387
+  },
+  "run_id": "clf_pre_departure_temporal_extra_trees",
+  "written_at": "2026-09-05T12:42:47"
+}

@@ -1,0 +1,33 @@
+{
+  "model": "extra_trees",
+  "regime": "pre_departure",
+  "split": "temporal",
+  "reported": true,
+  "n_features": 59,
+  "fit_seconds": 22.3,
+  "params": {
+    "n_estimators": 500,
+    "min_samples_leaf": 20,
+    "max_features": 0.3
+  },
+  "val": {
+    "mae_minutes": 35.64422662479436,
+    "rmse_minutes": 69.82302435986836,
+    "r2": -0.052960658870857324,
+    "median_abs_error_minutes": 19.22710854701671,
+    "within_15min": 0.37301331960620293,
+    "within_30min": 0.7359243291937456,
+    "n": 31082
+  },
+  "test": {
+    "mae_minutes": 37.47772055856148,
+    "rmse_minutes": 73.86386219046092,
+    "r2": -0.04330962005922001,
+    "median_abs_error_minutes": 20.533692202229226,
+    "within_15min": 0.34569100867884195,
+    "within_30min": 0.7032367937892836,
+    "n": 195533
+  },
+  "run_id": "reg_pre_departure_temporal_extra_trees",
+  "written_at": "2026-09-05T13:06:24"
+}

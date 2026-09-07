@@ -1,0 +1,77 @@
+\section{Regression}
+\label{sec:regression}
+
+\subsection{Setup}
+
+The second stage predicts how many minutes late a flight will arrive, and is
+trained only on flights that did arrive late: 388{,}044 records, of which
+161{,}429 fall in the training window. Four models were fitted: ridge regression
+as a linear floor, a random forest, extra trees and gradient-boosted trees.
+
+The target is $\log(1+x)$ and every metric is converted back to minutes before
+reporting. Predictions are capped at the longest delay observed in training. The
+cap has no effect on the tree models, whose predictions are averages of training
+values, but it matters for the linear model: predictions are made in log space
+and exponentiated, so an extrapolating linear model can otherwise produce
+arrival delays of tens of thousands of minutes.
+
+\input{sections/tab_regression}
+
+\subsection{Results}
+
+Table~\ref{tab:regression} gives the outcome, and it is a poor one. The best
+model reaches a mean absolute error of \textbf{37.38 minutes} against a baseline
+that predicts the training median of 40 minutes for every delayed flight and
+achieves 38.16. The improvement is 0.78 minutes, about 2\%. The four models are
+separated by 0.17 minutes, which is within noise; naming the random forest the
+winner reflects the selection rule rather than a meaningful difference. $R^2$ is
+negative for every model.
+
+Figure~\ref{fig:predvsactual} shows why. The predictions form a horizontal band
+between roughly 40 and 60 minutes almost regardless of the actual delay. The
+model has learned the typical magnitude of a delay and very little about which
+flights will exceed it.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{reg_01_pred_vs_actual.png}
+  \caption{Predicted against actual arrival delay for delayed flights in the
+  2017 test year. The dashed line marks perfect prediction. The predicted values
+  occupy a narrow horizontal band, indicating that the model captures the
+  typical delay but not its variation.}
+  \label{fig:predvsactual}
+\end{figure}
+
+\subsection{Where the shortfall comes from}
+
+A model carrying no information and a model placed on the wrong scale produce
+similar scores but have different implications, so a diagnostic separated them.
+
+The ranking is not empty. Rank correlation between predicted and actual delay is
+0.213. But the predictions span far less range than the outcome, a standard
+deviation of 8.3 minutes against 72.3, and their mean is 44.2 minutes against
+an actual 62.9. Underestimating the mean is expected when predictions are made
+in log space and exponentiated back, because the inverse transform does not
+return the mean.
+
+Two rescalings were applied to test whether that explains the gap. A Duan
+smearing correction, with a factor of 1.419 estimated on the validation split,
+moves $R^2$ from $-0.038$ to $+0.034$ and lowers RMSE from 73.68 to 71.09, while
+raising mean absolute error from 37.38 to 41.48 and cutting the within-15-minute
+share from 0.349 to 0.201. A second rescaling sorted predictions into twenty
+bins and replaced each with the true mean of its bin, using test labels it would
+never have in practice. That is an upper bound on any rescaling rather than a
+usable model, and it reached $R^2$ of 0.033, essentially the same place.
+
+Two conclusions follow, and the second is narrower than it may appear. First,
+the negative $R^2$ is substantially an artefact of fitting a median-like
+objective and scoring with a mean-like metric; the two corrections trade mean
+accuracy against median accuracy rather than adding either. Second, on this
+model and this feature set, rescaling is not the missing ingredient: even an
+oracle rescaling of this ordering does not reach an $R^2$ of 0.04.
+
+That is a result about the model that was tested, not a statement about the
+problem. It indicates that a different retransformation or objective is
+unlikely to repay the effort, which is why none was run. It does not establish
+that no feature set could do better; Section~\ref{sec:discussion} names the two
+features most likely to change it.

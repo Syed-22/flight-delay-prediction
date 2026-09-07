@@ -1,0 +1,29 @@
+{
+  "model": "ridge",
+  "regime": "pre_departure",
+  "split": "stratified_random",
+  "reported": true,
+  "n_features": 59,
+  "fit_seconds": 7.8,
+  "params": {},
+  "val": {
+    "mae_minutes": 37.25155758399499,
+    "rmse_minutes": 70.99878017817794,
+    "r2": -0.028397078597714343,
+    "median_abs_error_minutes": 21.079451835102972,
+    "within_15min": 0.3372418147379814,
+    "within_30min": 0.6885928178432914,
+    "n": 77609
+  },
+  "test": {
+    "mae_minutes": 38.02677788436197,
+    "rmse_minutes": 74.8327377120961,
+    "r2": -0.031103007325373522,
+    "median_abs_error_minutes": 21.172306945896963,
+    "within_15min": 0.33765413805099925,
+    "within_30min": 0.6860029120333981,
+    "n": 77609
+  },
+  "run_id": "reg_pre_departure_stratified_random_ridge",
+  "written_at": "2026-09-05T13:06:54"
+}

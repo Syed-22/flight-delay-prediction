@@ -1,0 +1,7 @@
+{
+  "subsample": 0.9,
+  "n_estimators": 800,
+  "max_depth": 7,
+  "learning_rate": 0.05,
+  "colsample_bytree": 0.9
+}

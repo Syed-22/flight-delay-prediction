@@ -1,0 +1,81 @@
+\section{Feature engineering and leakage control}
+\label{sec:features}
+
+\subsection{The information boundary}
+
+One rule governs which columns a model may see: \textbf{a feature is admissible
+only if its value is knowable at the moment the prediction is made}. For the
+primary model that moment is scheduled pushback. The rule is simple to state and
+easy to violate, and three families of column violate it.
+
+The first is the outcome itself and its re-encodings: arrival delay in
+minutes, the binary late indicator, the delay group, and actual arrival time,
+since arrival time minus scheduled arrival time \emph{is} the target.
+
+The second is anything measured en route or after landing: air time, actual
+elapsed time, taxi-in and wheels-on. These are not merely correlated with the
+outcome; wheels-on plus taxi-in reconstructs actual arrival time exactly.
+
+The third is the least obvious and the most dangerous. The source data carries
+five delay-cause columns: carrier, weather, national airspace system, security
+and late-aircraft delay. These are populated \emph{only} when arrival delay
+reaches fifteen minutes. Their presence is the label. They look
+like legitimate operational and meteorological features, and a model given them
+appears to solve the problem outright.
+
+Departure observables sit in a separate category. Actual departure time,
+departure delay, taxi-out and wheels-off are all genuine measurements, but none
+is available at scheduled pushback, so all are excluded from the primary model.
+They are admitted only in the clearly-labelled comparison of
+Section~\ref{sec:discussion}.
+
+\subsection{Enforcement}
+
+The boundary is enforced mechanically rather than by care. The admissible and
+inadmissible column sets are stored as a data file, and every notebook that
+builds a feature matrix calls a guard that raises an exception if any
+inadmissible column is present for the active setting. Adding a leaking column
+does not produce a suspiciously good score to be noticed later; it stops the
+notebook. Forty-two columns are held out of the primary matrix this way, leaving
+59 admissible features.
+
+\subsection{Engineered features}
+
+The raw schedule, carrier and weather columns were joined by five groups of
+derived features, listed below. Every one is built either from the published
+timetable, which is fixed well in advance, or from weather observed at the
+moment of prediction:
+
+\begin{itemize}
+  \item \textbf{Schedule padding}: scheduled block time minus the block time
+  the distance alone implies, fitted on the training period. Airlines build
+  slack into timetables and a padded schedule absorbs delay.
+  \item \textbf{Scheduled congestion}: departures per origin-hour and
+  arrivals per destination-hour, counted from the published timetable and
+  therefore known in advance. These were counted before the
+  both-endpoints filter so that they reflect real airport load.
+  \item \textbf{Cyclical encodings} of hour and month, so that 23:00 and
+  midnight are an hour apart rather than twenty-three.
+  \item \textbf{Weather flags}: precipitation, low visibility, freezing
+  precipitation and strong wind, at both airports. Snow and ice drive far more
+  delay than rain, so freezing precipitation is separated.
+  \item \textbf{Historical delay rates} by carrier, by route and by
+  origin-hour.
+\end{itemize}
+
+The historical rates are the one genuine hazard in this list, because a rate
+computed over the whole table would let outcomes from the test period define a
+training feature. They are computed on the training window alone, January to
+October 2016, and mapped onto the later periods, with sparse categories
+smoothed toward the global rate. Under the temporal split this is exact. Under
+the random split some rows inside that window fall in its test set, so their own
+labels contributed to the rate they receive. Across a window of 785{,}149
+flights, and with smoothing applied, one row's influence on its own rate is
+negligible. It is not zero, which is one more reason the temporal split carries
+the headline result.
+
+Two features that would likely have helped were deliberately not built: the
+delay of the same aircraft on its previous leg, and same-day realised network
+conditions. Both are legitimate under the boundary rule but require careful
+time-ordering to remain so, and both were placed out of scope at the start of
+the project. Section~\ref{sec:discussion} returns to what their absence costs.

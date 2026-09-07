@@ -1,0 +1,36 @@
+\section{Notebooks and outputs}
+\label{app:notebooks}
+
+The analysis is organised as seven notebooks. Each writes checkpoints to disk
+and skips work already present, so an interrupted run costs only the step in
+progress. Every trained model writes a metrics file, and the tables in this
+report are generated from those files rather than transcribed.
+
+\begin{table}[htbp]
+\centering
+\caption{Notebooks and the artefacts they produce.}
+\label{tab:notebooks}
+\begin{tabular}{lll}
+\toprule
+Notebook & Purpose & Principal output \\
+\midrule
+\texttt{01a\_flight\_extraction} & Stream and filter the flight archive & Monthly flight files, 4.98\,M rows \\
+\texttt{01b\_weather\_parsing} & Parse weather, verify time alignment & Hourly weather table, 263\,k rows \\
+\texttt{01c\_merge} & Four weather joins, scope filter & Merged table, 1.85\,M rows \\
+\texttt{02\_eda\_features} & Engineer features, exploratory figures & Modelling table, eight figures \\
+\texttt{03\_classification} & Twelve classifier runs & Metrics, four figures \\
+\texttt{04\_regression} & Eleven regressor runs, scale diagnostic & Metrics, three figures \\
+\texttt{05\_two\_stage} & Engine assembly and evaluation & Engine summary, two figures \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The project records 23 model runs, and all 23 appear in this report. Each one is
+either a row in Tables~\ref{tab:classification} to~\ref{tab:regime} or a number
+quoted in the text.
+
+Two extra runs were trained and are not reported. They repeat the boosted
+classifier and regressor using a second library, as a check that the boosted
+results came from the method rather than from one implementation's defaults. The
+two libraries agreed to within 0.0005 in precision-recall area and 0.08 minutes
+of mean absolute error.

@@ -1,0 +1,47 @@
+{
+  "model": "logistic",
+  "regime": "post_departure",
+  "split": "temporal",
+  "reported": true,
+  "n_features": 65,
+  "fit_seconds": 15.1,
+  "params": {},
+  "val": {
+    "threshold": 0.6260078602127808,
+    "pr_auc": 0.8797980598931456,
+    "roc_auc": 0.934764949871541,
+    "precision": 0.84449565679844,
+    "recall": 0.7663277781352551,
+    "f1": 0.8035151044917098,
+    "balanced_accuracy": 0.8649938212095082,
+    "accuracy": 0.9232482292867732,
+    "confusion": {
+      "tn": 116307,
+      "fp": 4386,
+      "fn": 7263,
+      "tp": 23819
+    },
+    "positive_rate": 0.20478998517542416,
+    "n": 151775
+  },
+  "test": {
+    "threshold": 0.6260078602127808,
+    "pr_auc": 0.9125572682925402,
+    "roc_auc": 0.9530350626693421,
+    "precision": 0.8240661017205179,
+    "recall": 0.8370044954048678,
+    "f1": 0.8304849087624576,
+    "balanced_accuracy": 0.8941989816706666,
+    "accuracy": 0.9269324695123619,
+    "confusion": {
+      "tn": 683913,
+      "fp": 34941,
+      "fn": 31871,
+      "tp": 163662
+    },
+    "positive_rate": 0.21384052922887137,
+    "n": 914387
+  },
+  "run_id": "clf_post_departure_temporal_logistic",
+  "written_at": "2026-09-05T13:03:00"
+}

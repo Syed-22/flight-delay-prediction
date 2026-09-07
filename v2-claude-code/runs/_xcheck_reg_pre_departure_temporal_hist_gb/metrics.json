@@ -1,0 +1,29 @@
+{
+  "model": "hist_gb",
+  "regime": "pre_departure",
+  "split": "temporal",
+  "reported": false,
+  "n_features": 59,
+  "fit_seconds": 7.1,
+  "params": {},
+  "val": {
+    "mae_minutes": 35.48473082403733,
+    "rmse_minutes": 69.83662713271144,
+    "r2": -0.053370969939242174,
+    "median_abs_error_minutes": 18.41374662645171,
+    "within_15min": 0.40061772086738306,
+    "within_30min": 0.7239238144263561,
+    "n": 31082
+  },
+  "test": {
+    "mae_minutes": 37.38856032480002,
+    "rmse_minutes": 73.64325865156935,
+    "r2": -0.037086980457042396,
+    "median_abs_error_minutes": 20.195323293727967,
+    "within_15min": 0.3609109459784282,
+    "within_30min": 0.6898375210322554,
+    "n": 195533
+  },
+  "run_id": "_xcheck_reg_pre_departure_temporal_hist_gb",
+  "written_at": "2026-09-05T13:09:44"
+}

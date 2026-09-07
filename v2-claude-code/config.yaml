@@ -1,0 +1,122 @@
+# Flight arrival-delay project - single source of truth.
+# Every notebook reads this. Nothing here is duplicated in notebook code.
+
+project: flight-arrival-delay
+seed: 42
+
+# ---------------------------------------------------------------- data sources
+data:
+  flight_zip: "Flight Data.zip"      # contains nested 2016_original.zip / 2017_original.zip
+  weather_zip: "weather.zip"         # weather/<AIRPORT>/<YYYY>-<M>.json
+  years: [2016, 2017]
+  airports: [ATL, CLT, DEN, DFW, EWR, IAH, JFK, LAS, LAX, MCO, MIA, ORD, PHX, SEA, SFO]
+
+  # Extraction keeps the wider set so widening later needs no re-extraction.
+  extract_filter: origin_in_15       # origin_in_15 | both_in_15
+  # The modelling table is the narrower one: every row has weather at both ends.
+  model_filter: both_in_15           # both_in_15 | origin_in_15
+
+# ---------------------------------------------------------------------- paths
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  figures: figures
+  models: models
+  runs: runs
+  notebooks: notebooks
+  report: report
+
+# --------------------------------------------------------------------- weather
+weather:
+  # Join key: CRSDepTime floored to the hour. Destination weather is taken at
+  # the same instant - a snapshot as of the prediction moment, not observed
+  # arrival-hour weather, which would be future information.
+  key: sched_dep_hour
+  dest_policy: snapshot_at_departure   # snapshot_at_departure | observed_at_arrival
+  hourly_columns:
+    - tempF
+    - WindChillF
+    - DewPointF
+    - humidity
+    - pressure
+    - visibility
+    - cloudcover
+    - precipMM
+    - windspeedKmph
+    - WindGustKmph
+    - winddirDegree
+    - weatherCode
+  # Alignment check run in 01b: local-time weather must peak in the afternoon.
+  diurnal_peak_hour_range: [12, 18]
+
+  # Both clocks are local CIVIL time and both follow daylight saving. The
+  # astronomy block in the source weather JSON settles it: JFK sunrise reads
+  # 05:24 on 15 June 2016, which is EDT; local standard would read 04:24. PHX,
+  # which never observes DST, matches MST. So the ORIGIN join needs no
+  # conversion. The DESTINATION join does, because a departure timestamp is on
+  # the origin's clock and the destination weather is on its own.
+  timestamp_basis: local_civil
+
+# IANA zone per airport. Used to put the departure instant and the destination
+# weather on a common UTC axis before joining.
+airports_tz:
+  ATL: America/New_York
+  CLT: America/New_York
+  DEN: America/Denver
+  DFW: America/Chicago
+  EWR: America/New_York
+  IAH: America/Chicago
+  JFK: America/New_York
+  LAS: America/Los_Angeles
+  LAX: America/Los_Angeles
+  MCO: America/New_York
+  MIA: America/New_York
+  ORD: America/Chicago
+  PHX: America/Phoenix
+  SEA: America/Los_Angeles
+  SFO: America/Los_Angeles
+
+# ------------------------------------------------------------------- modelling
+modelling:
+  primary_regime: pre_departure        # the delivered engine
+  secondary_regime: post_departure     # comparison only
+  target_classification: ArrDel15
+  target_regression: ArrDelayMinutes
+  delay_threshold_minutes: 15
+  regression_subset: delayed_only
+  regression_target_transform: log1p
+  threshold_objective: f1              # chosen on validation, never on test
+  n_jobs: -1
+  cv_folds: 3
+  search_iter: 15                      # RandomizedSearchCV n_iter
+  search_subsample: 300000             # rows used during hyperparameter search
+
+splits:
+  primary: temporal
+  secondary: stratified_random
+  temporal:
+    train: {year: 2016, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    val:   {year: 2016, months: [11, 12]}
+    test:  {year: 2017, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+  stratified_random:
+    train: 0.6
+    val: 0.2
+    test: 0.2
+
+# ------------------------------------------------------------- development mode
+# Run the whole pipeline on one month while iterating. Never report these numbers.
+sample_mode: false
+sample_months: [[2016, 1]]
+
+# --------------------------------------------------------------------- figures
+# Validated light-mode palette. Printed on white; no dark mode.
+viz:
+  dpi: 200
+  surface: "#ffffff"
+  series: ["#2a78d6", "#eb6834", "#1baf7a"]   # blue, orange, aqua - max three
+  sequential: ["#cde2fb", "#9ec5f4", "#5598e7", "#2a78d6", "#1c5cab", "#0d366b"]
+  diverging: {low: "#2a78d6", mid: "#f0efec", high: "#e34948"}
+  text_primary: "#0b0b0b"
+  text_secondary: "#52514e"
+  grid: "#e4e3df"

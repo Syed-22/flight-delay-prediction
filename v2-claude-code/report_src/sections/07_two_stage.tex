@@ -1,0 +1,74 @@
+\section{The two-stage engine}
+\label{sec:engine}
+
+\subsection{Assembly}
+
+The delivered system chains the two models. A flight is scored by the
+classifier; if the probability clears a threshold the regressor estimates a
+delay in minutes, and otherwise the flight is predicted on time. Both stages are
+the pre-departure models, so the engine uses only information available at
+scheduled pushback.
+
+\subsection{Choosing the operating point}
+
+Section~\ref{sec:classification} chose its threshold by maximising $F_1$. That is
+the right objective for a classification decision and the wrong one here. At
+that threshold the classifier flags 418{,}876 flights of which 31.0\% are
+actually late, and each of the remaining 289{,}024 is handed to a regressor that
+has only ever seen delayed flights and whose target is truncated at fifteen
+minutes. It predicts a substantial delay for every one of them.
+
+Which error measure to minimise turns out to matter more than the threshold
+itself. Roughly four flights in five arrive on time, so the whole-population
+target is concentrated at zero, and mean absolute error on such a distribution is
+minimised by predicting zero for everyone. Tuning on it drives the engine toward
+silence: the MAE-optimal threshold of 0.81 flags 1.6\% of flights, scores well,
+and is useless. Root mean squared error has no such degeneracy, because it
+penalises the two-hour delay called on time, which is what the system exists to
+catch. The delivered engine therefore uses the RMSE-minimising threshold of
+\textbf{0.60}, selected on the validation split, which flags 10.6\% of flights at
+43.0\% precision.
+
+Figure~\ref{fig:tradeoff} shows both curves and all three operating points.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{two_02_threshold_tradeoff.png}
+  \caption{Whole-population error against the classifier threshold on the 2017
+  test year. RMSE has a clear minimum below the predict-zero reference; MAE
+  decays monotonically onto it, which is why it cannot be used to select the
+  operating point.}
+  \label{fig:tradeoff}
+\end{figure}
+
+\subsection{Three views of the same system}
+
+Each of the following answers a different question, and only one describes the
+delivered engine. On the 195{,}533 flights that genuinely arrived late, the
+regressor reaches a mean absolute error of 37.38 minutes, which isolates stage
+two but assumes a perfect gate. On the 143{,}599 flights the classifier flags,
+the error rises to 44.61 minutes, because that population contains false
+positives the regressor never trained on; this is the honest measure of stage
+two as operated. Across all 914{,}387 test flights, with on-time predictions
+scored as zero minutes, the engine reaches an RMSE of 42.70 minutes, which is
+the number a passenger-facing system would be judged on.
+
+\input{sections/tab_two_stage}
+
+\subsection{Does the two-stage design earn its complexity?}
+
+Table~\ref{tab:twostage} answers this directly. The winning regressor
+architecture was retrained on \emph{all} training flights rather than the delayed
+subset, predicting arrival delay for every flight without a gate, and scored on
+identical rows with identical metrics.
+
+The two-stage engine reaches an RMSE of 42.70 minutes against 43.13 for the
+single-stage model and 44.44 for predicting zero for every flight. The chained
+design wins, but by 0.43 minutes, a real margin and a narrow one. An
+architecture assumed rather than tested is not a result, and on this evidence
+the two-stage structure is justified rather than vindicated.
+
+The MAE column illustrates the degeneracy described above: predicting zero for
+every flight achieves 14.54 minutes, better than the delivered engine's 16.40,
+while producing no useful output at all. That row is included precisely so the
+comparison cannot be read off the wrong column.

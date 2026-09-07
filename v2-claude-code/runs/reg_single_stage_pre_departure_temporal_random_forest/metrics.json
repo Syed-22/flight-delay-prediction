@@ -1,0 +1,20 @@
+{
+  "model": "random_forest",
+  "regime": "pre_departure",
+  "split": "temporal",
+  "reported": true,
+  "architecture": "single_stage_all_flights",
+  "n_features": 59,
+  "fit_seconds": 301.0,
+  "test": {
+    "mae_minutes": 14.62968341125203,
+    "rmse_minutes": 43.13008407251558,
+    "r2": -0.0548148446419896,
+    "median_abs_error_minutes": 2.1685419353855746,
+    "within_15min": 0.8077914493535013,
+    "within_30min": 0.8756040932340464,
+    "n": 914387
+  },
+  "run_id": "reg_single_stage_pre_departure_temporal_random_forest",
+  "written_at": "2026-09-05T13:16:39"
+}
