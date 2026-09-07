@@ -7,3 +7,8 @@ clf/
 reg/
 pipeline/
 *.docx
+*.zip
+__pycache__/
+*.pyc
+!.claude/
+!.claude/**

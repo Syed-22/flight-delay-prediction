@@ -1,8 +1,6 @@
-# Flight Arrival Delay Prediction
+# Flight Arrival Delay Prediction (v1, manual)
 
-Predicting how many minutes late a flight will arrive, using flight records joined with hourly airport weather. It works in two stages: a classifier first decides whether a flight will be delayed, then a regressor estimates by how much.
-
-Data is 1.85 million flights from 15 US airports over 2016 and 2017, taken from the BTS on-time records and merged with World Weather Online hourly weather at the origin airport.
+Two stages: a classifier decides whether a flight will be delayed, then a regressor estimates by how much. Weather is joined at the origin airport.
 
 One thing to be clear about upfront: the model uses `DepDelayMinutes`, so it predicts arrival delay after the flight has already taken off. It is not something you could use while booking a ticket. This was a deliberate choice, see [Limitations](#limitations).
 
@@ -111,9 +109,10 @@ The notebooks are meant to be run in order.
 git clone https://github.com/Syed-22/flight-delay-prediction.git
 cd flight-delay-prediction
 pip install -r requirements.txt
+cd v1-manual
 ```
 
-Python 3.12.6.
+Python 3.12.6. `requirements.txt` sits at the repository root and covers both versions.
 
 The raw flight and weather data are not in the repo because of their size. Flight data is from the [BTS On-Time Performance database](https://www.transtats.bts.gov/ONTIME/) and weather is from World Weather Online. If you only want to reproduce the modelling part, `features_dataset.parquet` is included and notebooks 4 to 6 run directly off it. The trained models are not included either, they come to around 2.4 GB, but they get regenerated when you run the notebooks.
 

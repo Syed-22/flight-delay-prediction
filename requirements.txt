@@ -1,16 +1,20 @@
 # Python 3.12.6
 # Versions the notebooks were run with.
 
+# shared by both versions
 pandas==3.0.3
 numpy==1.26.4
 pyarrow==21.0.0
-
 matplotlib==3.11.1
-seaborn==0.13.2
-
 scikit-learn==1.4.2
 xgboost==3.1.1
+joblib==1.5.3
+
+# v1 only
+seaborn==0.13.2
 catboost==1.2.8
 imbalanced-learn==0.14.2
 
-joblib==1.5.3
+# v2 only
+scipy==1.11.4
+PyYAML==6.0.2
